@@ -156,12 +156,6 @@ export async function addRecipesToList(recipes: Recipe[], foods: Food[], options
   return { added: toSave.length, skipped };
 }
 
-export async function setItemIncluded(id: string, included: boolean) {
-  const { supabase } = await client();
-  const { error } = await supabase.from("grocery_items").update({ included }).eq("id", id);
-  if (error) throw new Error(error.message);
-}
-
 export async function setItemGot(id: string, got: boolean) {
   const { supabase } = await client();
   const { error } = await supabase.from("grocery_items").update({ got }).eq("id", id);
@@ -174,16 +168,36 @@ export async function removeItem(id: string) {
   if (error) throw new Error(error.message);
 }
 
-export async function addToWeek(recipeSlug: string) {
+export async function addGroceryLine(name: string) {
+  const trimmed = name.trim().slice(0, 120);
+  if (!trimmed) return;
   const { supabase, userId } = await client();
-  const { data, error } = await supabase.from("week_recipes").select("recipe_slug, position");
+  const mergeKey = trimmed.toLowerCase().replace(/\s+/g, " ");
+  const { data: existing } = await supabase
+    .from("grocery_items")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("merge_key", mergeKey)
+    .maybeSingle();
+  if (existing) {
+    const { error } = await supabase.from("grocery_items").update({ included: true, got: false }).eq("id", existing.id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const { error } = await supabase.from("grocery_items").insert({
+    user_id: userId,
+    merge_key: mergeKey,
+    food_slug: null,
+    name: trimmed,
+    amount: null,
+    unit: null,
+    aisle: "Other",
+    optional: false,
+    sources: ["Nutrient suggestion"],
+    included: true,
+    got: false,
+  });
   if (error) throw new Error(error.message);
-  const rows = data as { recipe_slug: string; position: number }[];
-  if (rows.some((row) => row.recipe_slug === recipeSlug)) return false;
-  const position = rows.reduce((max, row) => Math.max(max, row.position), 0) + 1;
-  const inserted = await supabase.from("week_recipes").insert({ user_id: userId, recipe_slug: recipeSlug, position });
-  if (inserted.error) throw new Error(inserted.error.message);
-  return true;
 }
 
 export async function removeFromWeek(id: string) {

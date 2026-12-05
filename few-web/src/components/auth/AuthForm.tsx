@@ -1,13 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { createBrowserSupabase } from "@/lib/supabase/client";
 
-export function AuthForm() {
+export function AuthForm({
+  defaultMode = "login",
+  compact = false,
+}: {
+  defaultMode?: "login" | "create";
+  compact?: boolean;
+}) {
   const router = useRouter();
-  const [mode, setMode] = useState<"login" | "create">("login");
+  const [mode, setMode] = useState<"login" | "create">(defaultMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +37,21 @@ export function AuthForm() {
     setPending(false);
 
     if (result.error) {
-      setError(result.error.message);
+      const message = result.error.message;
+      if (/failed to fetch/i.test(message)) {
+        setError(
+          "The app could not reach the account server. Start Docker Desktop, then in the few-web folder run npx supabase start, and try again.",
+        );
+      } else if (
+        mode === "login" &&
+        /invalid login credentials/i.test(message)
+      ) {
+        setError(
+          "That email or password did not match. Local development resets wipe all accounts. Create account again, or use the email and password from after your last reset.",
+        );
+      } else {
+        setError(message);
+      }
       return;
     }
 
@@ -48,9 +69,15 @@ export function AuthForm() {
   return (
     <div className="w-full max-w-md rounded-[20px] bg-white px-6 py-8 shadow-sm">
       <h1 className="font-display text-4xl font-bold text-ink">Families Eat Well</h1>
-      <p className="mt-4 text-base text-ink">
-        Recipes and meal ideas for pregnant and breastfeeding women who are working and keeping an eye on cost. Every recipe shows the time, the price, and why it helps you and your baby. A food safety verdict appears only when a source states one.
-      </p>
+      {compact ? (
+        <p className="mt-4 text-base text-ink">
+          {creating ? "Create a free account to save meal plans and grocery lists." : "Log in to pick up your meal plan and grocery list."}
+        </p>
+      ) : (
+        <p className="mt-4 text-base text-ink">
+          Recipes and meal ideas for pregnant and breastfeeding women who are working and keeping an eye on cost. Every recipe shows the time, the price, and why it helps you and your baby. A food safety verdict appears only when a source states one.
+        </p>
+      )}
       <form className="mt-6 flex flex-col gap-4" onSubmit={onSubmit}>
         <div className="flex flex-col gap-2">
           <label htmlFor="email" className="text-base font-semibold">
@@ -94,16 +121,9 @@ export function AuthForm() {
       </form>
       <p className="mt-4 text-base">
         {creating ? "Already have an account?" : "New here?"}{" "}
-        <button
-          type="button"
-          className="min-h-11 font-semibold underline decoration-2 underline-offset-4"
-          onClick={() => {
-            setMode(creating ? "login" : "create");
-            setError(null);
-          }}
-        >
+        <Link href={creating ? "/login" : "/signup"} className="min-h-11 font-semibold underline decoration-2 underline-offset-4">
           {creating ? "Log in" : "Create account"}
-        </button>
+        </Link>
       </p>
     </div>
   );

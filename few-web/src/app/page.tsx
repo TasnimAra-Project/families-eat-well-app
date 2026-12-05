@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { AuthForm } from "@/components/auth/AuthForm";
+import { LandingPage } from "@/components/landing/LandingPage";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 async function HomeGate() {
@@ -13,8 +13,8 @@ async function HomeGate() {
   }
 
   return (
-    <main id="main" className="flex min-h-full items-center justify-center px-4 py-10">
-      <AuthForm />
+    <main id="main">
+      <LandingPage />
     </main>
   );
 }

@@ -102,3 +102,14 @@ export async function saveOwnRecipe(input: {
   if (error || !data) throw new Error(error?.message ?? "The recipe was not saved.");
   return recipeFromRow(data as OwnRow);
 }
+
+export async function deleteOwnRecipe(id: string) {
+  const slug = id.replace(/^mine-/, "");
+  const supabase = createBrowserSupabase();
+  if (!supabase) throw new Error("Recipes are not connected yet.");
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError || !userData.user) throw new Error("Log in again.");
+  const { error } = await supabase.from("user_recipes").delete().eq("user_id", userData.user.id).eq("id", slug);
+  if (error) throw new Error(error.message);
+}
+

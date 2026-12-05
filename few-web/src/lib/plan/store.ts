@@ -1,5 +1,6 @@
 import { createBrowserSupabase } from "@/lib/supabase/client";
-import { emptyWeek, type PlanSlot } from "@/lib/plan/fill";
+import { dateKey, type CalendarSlot } from "@/lib/plan/calendar";
+import { PLAN_MEALS, type PlanMeal, type PlanSlot } from "@/lib/plan/fill";
 
 export type PlanTemplate = { id: string; name: string; slots: PlanSlot[] };
 
@@ -9,41 +10,6 @@ async function client() {
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) throw new Error("Log in again to save your week.");
   return { supabase, userId: data.user.id };
-}
-
-export async function loadPlan() {
-  const { supabase } = await client();
-  const [slots, templates] = await Promise.all([
-    supabase.from("meal_slots").select("day, meal, recipe_slug"),
-    supabase.from("plan_templates").select("id, name, slots").order("created_at", { ascending: false }),
-  ]);
-  if (slots.error) throw new Error(slots.error.message);
-  if (templates.error) throw new Error(templates.error.message);
-  const week = emptyWeek();
-  for (const row of slots.data ?? []) {
-    const slot = week.find((item) => item.day === row.day && item.meal === row.meal);
-    if (slot) slot.recipeSlug = row.recipe_slug;
-  }
-  return {
-    slots: week,
-    templates: (templates.data ?? []).map((row) => ({
-      id: row.id as string,
-      name: row.name as string,
-      slots: row.slots as PlanSlot[],
-    })),
-  };
-}
-
-export async function savePlan(slots: PlanSlot[]) {
-  const { supabase, userId } = await client();
-  const cleared = await supabase.from("meal_slots").delete().eq("user_id", userId);
-  if (cleared.error) throw new Error(cleared.error.message);
-  const rows = slots
-    .filter((slot) => slot.recipeSlug)
-    .map((slot) => ({ user_id: userId, day: slot.day, meal: slot.meal, recipe_slug: slot.recipeSlug }));
-  if (rows.length === 0) return;
-  const inserted = await supabase.from("meal_slots").insert(rows);
-  if (inserted.error) throw new Error(inserted.error.message);
 }
 
 export async function saveTemplate(name: string, slots: PlanSlot[]) {
@@ -61,4 +27,40 @@ export async function deleteTemplate(id: string) {
   const { supabase } = await client();
   const { error } = await supabase.from("plan_templates").delete().eq("id", id);
   if (error) throw new Error(error.message);
+}
+
+export async function loadCalendarSlots(from: string, to: string): Promise<CalendarSlot[]> {
+  const { supabase } = await client();
+  const { data, error } = await supabase
+    .from("meal_calendar_slots")
+    .select("plan_date, meal, recipe_slug")
+    .gte("plan_date", from)
+    .lte("plan_date", to);
+  if (error) throw new Error(error.message);
+  const map = new Map<string, string>();
+  for (const row of data ?? []) {
+    const date = String(row.plan_date).slice(0, 10);
+    map.set(`${date}|${row.meal}`, row.recipe_slug as string);
+  }
+  const slots: CalendarSlot[] = [];
+  const start = new Date(`${from}T12:00:00`);
+  const end = new Date(`${to}T12:00:00`);
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const date = dateKey(d);
+    for (const meal of PLAN_MEALS) {
+      slots.push({ date, meal, recipeSlug: map.get(`${date}|${meal}`) ?? null });
+    }
+  }
+  return slots;
+}
+
+export async function saveCalendarMeal(date: string, meal: PlanMeal, recipeSlug: string | null) {
+  const { supabase, userId } = await client();
+  const cleared = await supabase.from("meal_calendar_slots").delete().eq("user_id", userId).eq("plan_date", date).eq("meal", meal);
+  if (cleared.error) throw new Error(cleared.error.message);
+  if (!recipeSlug) return;
+  const inserted = await supabase
+    .from("meal_calendar_slots")
+    .insert({ user_id: userId, plan_date: date, meal, recipe_slug: recipeSlug });
+  if (inserted.error) throw new Error(inserted.error.message);
 }

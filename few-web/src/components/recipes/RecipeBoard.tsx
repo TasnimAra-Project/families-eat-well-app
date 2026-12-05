@@ -9,6 +9,8 @@ import type { Food, Recipe } from "@/data/types";
 import { emptyRecipeQuery, filterRecipes, type RecipeQuery } from "@/lib/recipes/query";
 import { badgeVerdict, checkRecipe } from "@/lib/safety/check";
 import { SafetyBadge } from "@/components/ui/SafetyBadge";
+import { PageIntro } from "@/components/site/PageIntro";
+import { SaveLibraryRecipe } from "@/components/recipes/SaveLibraryRecipe";
 
 export function RecipeBoard({
   recipes,
@@ -45,12 +47,17 @@ export function RecipeBoard({
 
   return (
     <main id="main" className={selected ? "flex h-full min-h-0 overflow-hidden" : "min-h-full"}>
-      <div className={`min-h-0 min-w-0 flex-1 px-4 py-6 sm:px-6 ${selected ? "hidden overflow-y-auto overscroll-contain md:block" : ""}`}>
-        <header className="mb-6">
-          <h1 className="font-display text-3xl font-bold">Recipes</h1>
-          {feedLabel ? <p className="mt-2 text-base">{feedLabel}</p> : null}
-          {avoidNote ? <p className="mt-1 text-base">{avoidNote}</p> : null}
-        </header>
+      {!selected ? (
+        <PageIntro eyebrow="Recipes" title="Quick, low-cost and pregnancy safe">
+          Every recipe takes 40 minutes or less. {feedLabel ? `${feedLabel} ` : ""}
+          {avoidNote ?? ""}{" "}
+          <a href="/recipes/my" className="underline">
+            Add or view your saved recipes
+          </a>
+          .
+        </PageIntro>
+      ) : null}
+      <div className={`min-h-0 min-w-0 flex-1 px-4 py-6 sm:px-6 ${selected ? "hidden overflow-y-auto overscroll-contain md:block" : "mx-auto max-w-6xl"}`}>
         <RecipeFilters query={query} onChange={setQuery} baseline={preferences} />
         <p className="mb-4 text-base" aria-live="polite">
           {visible.length === 1 ? `1 of ${recipes.length} recipes` : `${visible.length} of ${recipes.length} recipes`}
@@ -107,6 +114,7 @@ export function RecipeBoard({
             </button>
             <p className="font-display text-base font-bold">Recipe</p>
           </div>
+          <SaveLibraryRecipe slug={selected.slug} />
           <RecipePoster recipe={selected} foods={foods} layout="panel" />
         </aside>
       ) : null}

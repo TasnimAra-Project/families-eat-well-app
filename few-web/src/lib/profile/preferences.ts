@@ -1,5 +1,5 @@
 import type { Profile, Trimester } from "@/lib/profile/types";
-import { ALLERGIES } from "@/lib/profile/types";
+import { ALLERGIES, DIET_CHOICES } from "@/lib/profile/types";
 import { emptyRecipeQuery, type RecipeQuery } from "@/lib/recipes/query";
 
 const MONTHS = [
@@ -104,12 +104,7 @@ export function answerSummary(profile: Profile | null) {
         profile.dislikes.trim()),
   );
   if (!hasAnswers) return "You have not taken the quiz yet.";
-  const dietNames: Record<string, string> = {
-    vegetarian: "Vegetarian",
-    vegan: "Vegan",
-    pescatarian: "Pescatarian",
-    "gluten-free option": "Gluten-free when you can",
-  };
+  const dietNames: Record<string, string> = Object.fromEntries(DIET_CHOICES.map((item) => [item.id, item.label]));
   const parts: string[] = [];
   if (profile?.diets.length) parts.push(profile.diets.map((id) => dietNames[id] ?? id).join(", "));
   if (profile?.skill === "starting") parts.push("Shorter recipes while you are starting out");

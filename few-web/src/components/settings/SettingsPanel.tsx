@@ -7,6 +7,9 @@ import { saveProfile } from "@/lib/profile/save";
 import { answerSummary, avoidNote, feedLabel } from "@/lib/profile/preferences";
 import type { LifeStage, Profile } from "@/lib/profile/types";
 import { deleteTemplate, type PlanTemplate } from "@/lib/plan/store";
+import type { RecipeInboxRow } from "@/app/recipes/inbox";
+import { SettingsLegalSection } from "@/components/settings/SettingsLegalSection";
+import { SettingsRecipeInbox } from "@/components/settings/SettingsRecipeInbox";
 
 const STAGES: { id: LifeStage; label: string }[] = [
   { id: "pregnancy", label: "Pregnancy" },
@@ -14,7 +17,15 @@ const STAGES: { id: LifeStage; label: string }[] = [
   { id: "family", label: "Family meals" },
 ];
 
-export function SettingsPanel({ initial, templates }: { initial: Profile; templates: PlanTemplate[] }) {
+export function SettingsPanel({
+  initial,
+  templates,
+  recipeInbox = [],
+}: {
+  initial: Profile;
+  templates: PlanTemplate[];
+  recipeInbox?: RecipeInboxRow[];
+}) {
   const router = useRouter();
   const [profile, setProfile] = useState(initial);
   const [savedWeeks, setSavedWeeks] = useState(templates);
@@ -62,7 +73,8 @@ export function SettingsPanel({ initial, templates }: { initial: Profile; templa
           {status}
         </p>
       ) : null}
-      <section className="mt-8 rounded-[20px] bg-white p-4">
+      <SettingsRecipeInbox items={recipeInbox} />
+      <section className="mt-8 rounded-[1.5rem] border border-border bg-card p-5 shadow-soft">
         <h2 className="font-display text-2xl font-bold">Quiz</h2>
         <p className="mt-2 text-base">{answerSummary(profile)}</p>
         {hidden ? <p className="mt-2 text-base">{hidden}</p> : null}
@@ -70,10 +82,10 @@ export function SettingsPanel({ initial, templates }: { initial: Profile; templa
           {profile.onboarded ? "Edit my answers" : "Take the quiz"}
         </Link>
       </section>
-      <section className="mt-8 rounded-[20px] bg-white p-4">
+      <section className="mt-8 rounded-[1.5rem] border border-border bg-card p-5 shadow-soft">
         <h2 className="font-display text-2xl font-bold">Saved weeks</h2>
         {savedWeeks.length === 0 ? (
-          <p className="mt-2 text-base">Save a week from the Week page, and it will show here.</p>
+          <p className="mt-2 text-base">Save a week from the Plan page, and it will show here.</p>
         ) : (
           <ul className="mt-3 flex flex-col gap-3">
             {savedWeeks.map((template) => (
@@ -100,6 +112,7 @@ export function SettingsPanel({ initial, templates }: { initial: Profile; templa
           </ul>
         )}
       </section>
+      <SettingsLegalSection />
     </div>
   );
 }

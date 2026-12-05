@@ -1,8 +1,3 @@
-// Ingredient to Amazon ASIN map. Edit this file.
-// quantity is how many of that Amazon product to add. It is not the recipe amount
-// (2 cups of oats is not 2 Amazon units). Leave this list empty until you add real ASINs.
-// Do not guess an ASIN.
-
 export type AsinMapEntry = {
   food_slug: string;
   asin: string;

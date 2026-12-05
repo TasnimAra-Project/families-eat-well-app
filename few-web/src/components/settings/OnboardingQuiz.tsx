@@ -53,7 +53,7 @@ export function OnboardingQuiz({ initial }: { initial: Profile }) {
   const [pending, setPending] = useState(false);
 
   const steps = useMemo(() => {
-    const names = ["stage", "diet", "allergies", "dislikes", "skill", "time", "budget"];
+    const names = ["stage", "diet", "avoid", "skill", "time", "budget"];
     if (draft.lifeStage === "pregnancy") names.splice(1, 0, "due");
     return names;
   }, [draft.lifeStage]);
@@ -143,10 +143,10 @@ export function OnboardingQuiz({ initial }: { initial: Profile }) {
           </div>
         </fieldset>
       ) : null}
-      {current === "allergies" ? (
+      {current === "avoid" ? (
         <fieldset className="mt-4">
           <legend className="font-display text-3xl font-bold">Anything you need to avoid?</legend>
-          <p className="mt-2 text-base">Recipes with these foods stay off your list.</p>
+          <p className="mt-2 text-base">Pick common allergens or foods to skip. Recipes with these stay off your list.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {ALLERGIES.map((allergy) => (
               <Choice
@@ -158,22 +158,19 @@ export function OnboardingQuiz({ initial }: { initial: Profile }) {
               </Choice>
             ))}
           </div>
-        </fieldset>
-      ) : null}
-      {current === "dislikes" ? (
-        <div className="mt-4">
-          <label htmlFor="dislikes" className="font-display text-3xl font-bold">
-            Foods you would rather skip
+          <label htmlFor="avoid-more" className="mt-6 block font-semibold">
+            Other foods to avoid
           </label>
-          <p className="mt-2 text-base">Separate them with commas. This can stay empty.</p>
-          <input
-            id="dislikes"
+          <p className="mt-1 text-base text-muted-foreground">Separate with commas. Examples: mushrooms, olives, cilantro.</p>
+          <textarea
+            id="avoid-more"
             value={draft.dislikes}
+            rows={3}
             placeholder="mushrooms, olives"
             onChange={(event) => setDraft({ ...draft, dislikes: event.target.value })}
-            className="mt-4 min-h-11 w-full rounded-2xl border-2 border-rose bg-white px-4 text-base"
+            className="mt-2 w-full rounded-2xl border-2 border-border bg-card px-4 py-3 text-base"
           />
-        </div>
+        </fieldset>
       ) : null}
       {current === "skill" ? (
         <fieldset className="mt-4">

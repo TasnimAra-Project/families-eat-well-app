@@ -4,8 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BrowserMultiFormatReader } from "@zxing/browser";
 import { BarcodeFormat } from "@zxing/library";
 import { Button } from "@/components/ui/Button";
-import { SafetyNote } from "@/components/ui/SafetyBadge";
-import { UnverifiedNote } from "@/components/eat/UnverifiedNote";
+import { ReviewedFoodCard } from "@/components/eat/ReviewedFoodCard";
 import { lookupBarcode } from "@/app/eat/barcode";
 import { reviewFoods, type ReviewedFood } from "@/app/eat/review";
 
@@ -136,14 +135,7 @@ export function BarcodeScan() {
         <ul className="mt-3 space-y-3">
           {items.map((item, index) => (
             <li key={`${item.name}-${index}`}>
-              <p className="font-semibold">{item.name}</p>
-              <div className="mt-2">
-                {item.verdict && item.verdict !== "unknown" ? (
-                  <SafetyNote verdict={item.verdict} change={item.safeVersion} reason={item.reason} sourceName={item.sourceName} sourceUrl={item.sourceUrl} />
-                ) : (
-                  <UnverifiedNote guides={item.guides} />
-                )}
-              </div>
+              <ReviewedFoodCard item={item} />
             </li>
           ))}
         </ul>

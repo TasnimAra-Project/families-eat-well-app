@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { SiteNav } from "@/components/site/SiteNav";
+import { HeaderSwitch } from "@/components/site/HeaderSwitch";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 async function SignedInHeader() {
@@ -11,12 +11,12 @@ async function SignedInHeader() {
     const { data } = await supabase.auth.getUser();
     signedIn = Boolean(data.user);
   }
-  return <SiteNav signedIn={signedIn} />;
+  return <HeaderSwitch signedIn={signedIn} />;
 }
 
 export function SiteHeader() {
   return (
-    <Suspense fallback={<SiteNav signedIn={false} />}>
+    <Suspense fallback={<HeaderSwitch signedIn={false} />}>
       <SignedInHeader />
     </Suspense>
   );

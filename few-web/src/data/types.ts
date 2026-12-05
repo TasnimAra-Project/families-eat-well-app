@@ -2,7 +2,19 @@ export type Meal = "breakfast" | "lunch" | "dinner" | "snack";
 export type Stage = "pregnancy" | "breastfeeding" | "both";
 export type Verdict = "okay" | "okay_if_prepared" | "limit" | "avoid" | "unknown";
 export type EffortTag = "no-cook" | "one-pot" | "sheet-pan" | "make-ahead";
-export type DietTag = "vegetarian" | "vegan" | "pescatarian" | "gluten-free option";
+export type DietTag =
+  | "vegetarian"
+  | "vegan"
+  | "pescatarian"
+  | "gluten-free option"
+  | "mostly-plants"
+  | "dairy-free"
+  | "no-red-meat"
+  | "no-pork"
+  | "high-protein"
+  | "low-carb"
+  | "kosher-style"
+  | "halal-style";
 
 export type EvidenceLink = {
   label: string;

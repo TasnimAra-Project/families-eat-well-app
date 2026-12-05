@@ -141,7 +141,10 @@ export async function previewRecipeLink(raw: string): Promise<{ error: string } 
       continue;
     }
   }
-  const recipe = recipes[0];
+  let recipe: Record<string, unknown> | null = recipes[0] ?? null;
+  if (!recipe) {
+    recipe = htmlRecipeFallback(html);
+  }
   if (!recipe) return { error: "That page does not publish a recipe. Add the ingredients yourself." };
   const title = plain(String(recipe.name ?? "")).slice(0, 120);
   if (!title) return { error: "That page does not publish a recipe. Add the ingredients yourself." };
@@ -160,9 +163,21 @@ export async function previewRecipeLink(raw: string): Promise<{ error: string } 
   };
 }
 
-export async function measureRecipe(ingredients: Ingredient[], servings: number) {
+function htmlRecipeFallback(html: string): Record<string, unknown> | null {
+  const titleMatch = html.match(/<h1[^>]*class=["'][^"']*recipe[^"']*["'][^>]*>([\s\S]*?)<\/h1>/i)
+    ?? html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  const title = titleMatch ? plain(titleMatch[1]).slice(0, 120) : "Imported recipe";
+  const fromProp = [...html.matchAll(/itemprop=["']recipeIngredient["'][^>]*content=["']([^"']+)["']/gi)].map((m) => m[1]);
+  const fromPropText = [...html.matchAll(/itemprop=["']recipeIngredient["'][^>]*>([^<]+)</gi)].map((m) => plain(m[1]));
+  const lines = [...fromProp, ...fromPropText].map((line) => line.trim()).filter((line) => line.length > 2);
+  if (lines.length === 0) return null;
+  return { name: title, recipeIngredient: lines, recipeInstructions: [], recipeYield: "4" };
+}
+
+export async function measureRecipe(ingredients: Ingredient[], servings: number, options?: { maxLookups?: number }) {
   const safeServings = servings > 0 ? servings : 1;
-  const result = await estimateRecipes([
+  const result = await estimateRecipes(
+    [
     {
       slug: "draft",
       title: "Draft",
@@ -196,7 +211,9 @@ export async function measureRecipe(ingredients: Ingredient[], servings: number)
       ingredients,
       steps: [],
     },
-  ]);
+  ],
+    { maxLookups: options?.maxLookups },
+  );
   const totals = { ...result.totals };
   return { totals, calculated: result.calculated, message: result.message, names: NUTRIENT_TARGETS.map((item) => item.id) };
 }

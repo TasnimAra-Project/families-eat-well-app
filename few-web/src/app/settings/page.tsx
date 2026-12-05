@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import { loadRecipeInbox } from "@/app/recipes/inbox";
 import { SettingsPanel } from "@/components/settings/SettingsPanel";
 import { loadProfile } from "@/lib/profile/load";
 import { emptyProfile } from "@/lib/profile/types";
@@ -15,6 +16,7 @@ async function SettingsGate() {
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect("/");
   const profile = (await loadProfile(data.user.id)) ?? emptyProfile;
+  const recipeInbox = await loadRecipeInbox();
   const templateResult = await supabase.from("plan_templates").select("id, name, slots").eq("user_id", data.user.id).order("created_at", { ascending: false });
   const templates: PlanTemplate[] = templateResult.error
     ? []
@@ -25,10 +27,15 @@ async function SettingsGate() {
       }));
 
   return (
-    <main id="main" className="min-h-full px-4 py-6 sm:px-6">
-      <h1 className="font-display text-3xl font-bold">Settings</h1>
-      <div className="mt-6">
-        <SettingsPanel initial={profile} templates={templates} />
+    <main id="main">
+      <section className="bg-hero">
+        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-16">
+          <p className="text-sm font-extrabold uppercase tracking-[0.14em] text-brand-deep">Account</p>
+          <h1 className="mt-2 text-4xl font-bold sm:text-5xl">Settings</h1>
+        </div>
+      </section>
+      <div className="mx-auto max-w-xl px-4 py-8 sm:px-6">
+        <SettingsPanel initial={profile} templates={templates} recipeInbox={recipeInbox} />
       </div>
     </main>
   );

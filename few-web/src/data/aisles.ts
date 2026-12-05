@@ -1,6 +1,3 @@
-// Shopping aisles for the grocery list. Change a food's aisle here.
-// These groups are for sorting the list. The recipe documents do not assign store aisles.
-
 export const AISLE_ORDER = [
   "Produce",
   "Dairy",

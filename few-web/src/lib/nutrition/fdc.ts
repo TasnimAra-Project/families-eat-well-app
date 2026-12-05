@@ -127,7 +127,7 @@ async function eachLimited<T>(items: T[], worker: (item: T) => Promise<void>) {
   await Promise.all(runners);
 }
 
-export async function estimateRecipes(recipes: Recipe[]) {
+export async function estimateRecipes(recipes: Recipe[], options?: { maxLookups?: number }) {
   const totals = emptyTotals();
   const apiKey = process.env.USDA_FDC_API_KEY?.trim() || "DEMO_KEY";
   const skipped: string[] = [];
@@ -146,11 +146,13 @@ export async function estimateRecipes(recipes: Recipe[]) {
       jobs.push({ name, share: grams / 100 / servings });
     }
   }
-  if (jobs.length === 0) {
+  const cap = options?.maxLookups;
+  const limitedJobs = typeof cap === "number" && cap > 0 ? jobs.slice(0, cap) : jobs;
+  if (limitedJobs.length === 0) {
     return { totals, calculated: recipes.length === 0, skipped, message: null as string | null };
   }
   hitLimit = false;
-  await eachLimited(jobs, async (job) => {
+  await eachLimited(limitedJobs, async (job) => {
     const nutrients = await lookup(job.name, apiKey);
     if (!nutrients) {
       if (!skipped.includes(job.name)) skipped.push(job.name);

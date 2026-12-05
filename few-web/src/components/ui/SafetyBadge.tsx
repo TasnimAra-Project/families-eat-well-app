@@ -92,7 +92,8 @@ export function SafetyNote({
   const copy = COPY[verdict];
   const Icon = ICONS[verdict];
   const detailed = verdict === "okay_if_prepared" || verdict === "limit" || verdict === "avoid";
-  if (!detailed) return <SafetyBadge verdict={verdict} label={label} />;
+  const hasCopy = Boolean(reason?.trim() || change?.trim() || sourceUrl?.trim());
+  if (!detailed && !hasCopy) return <SafetyBadge verdict={verdict} label={label} />;
   return (
     <div className={`rounded-2xl border-2 px-3 py-3 text-base ${copy.className}`}>
       <p className="flex items-center gap-2 font-semibold">

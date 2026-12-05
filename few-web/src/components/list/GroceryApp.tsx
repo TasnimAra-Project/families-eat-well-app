@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AISLE_ORDER } from "@/data/aisles";
 import { SendOptions } from "@/components/list/SendOptions";
 import { Button } from "@/components/ui/Button";
+import { PageIntro } from "@/components/site/PageIntro";
 import type { Food, Recipe } from "@/data/types";
 import {
   collapseShoppingItems,
@@ -145,10 +146,11 @@ export function GroceryApp({
   const inviteHref = invite && typeof window !== "undefined" ? `${window.location.origin}/share/${invite}` : "";
 
   return (
-    <main id="main" className="min-h-screen px-4 py-6 sm:px-6">
-      <header className="no-print mb-6">
-        <h1 className="font-display text-3xl font-bold">Grocery list</h1>
-      </header>
+    <main id="main" className="min-h-screen">
+      <PageIntro eyebrow="Grocery" title="Your shopping list">
+        Add ingredients from your plan, track what you bought, and send the list where you shop.
+      </PageIntro>
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
 
       {status ? (
         <p role="status" className="no-print mb-4 text-base">
@@ -171,7 +173,7 @@ export function GroceryApp({
       <section className="no-print mb-8 mt-8">
         <h2 className="font-display text-2xl font-bold">This week</h2>
         <p className="mt-2 text-base">
-          Plan meals on the <Link href="/plan" className="underline">Week page</Link>, then choose Add ingredients. This list also keeps ingredients you add from a recipe.
+          Plan meals on the <Link href="/plan" className="underline">Plan page</Link>, then choose Add ingredients. This list also keeps ingredients you add from a recipe.
         </p>
         {week.length === 0 ? (
           <p className="mt-3 text-base">No recipes on this list yet.</p>
@@ -347,6 +349,7 @@ export function GroceryApp({
           </div>
         ) : null}
       </section>
+      </div>
     </main>
   );
 }

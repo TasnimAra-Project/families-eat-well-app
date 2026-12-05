@@ -32,15 +32,29 @@ export const emptyProfile: Profile = {
 };
 
 export const ALLERGIES: { id: string; label: string; terms: string[] }[] = [
-  { id: "milk", label: "Milk", terms: ["milk", "cheese", "yogurt", "butter", "cream"] },
+  { id: "milk", label: "Milk", terms: ["milk", "cheese", "yogurt", "butter", "cream", "whey", "casein"] },
   { id: "eggs", label: "Eggs", terms: ["egg"] },
   { id: "peanuts", label: "Peanuts", terms: ["peanut"] },
-  { id: "tree-nuts", label: "Tree nuts", terms: ["almond", "walnut", "pecan", "cashew", "pistachio", "hazelnut"] },
-  { id: "fish", label: "Fish", terms: ["fish", "salmon", "tuna", "tilapia", "sardine", "cod", "anchovy"] },
-  { id: "shellfish", label: "Shellfish", terms: ["shrimp", "crab", "lobster"] },
-  { id: "soy", label: "Soy", terms: ["soy", "tofu", "edamame"] },
-  { id: "wheat", label: "Wheat", terms: ["wheat", "flour", "bread", "pasta", "tortilla"] },
+  { id: "tree-nuts", label: "Tree nuts", terms: ["almond", "walnut", "pecan", "cashew", "pistachio", "hazelnut", "macadamia", "brazil nut"] },
+  { id: "fish", label: "Fish", terms: ["fish", "salmon", "tuna", "tilapia", "sardine", "cod", "anchovy", "trout", "haddock"] },
+  { id: "shellfish", label: "Shellfish", terms: ["shrimp", "crab", "lobster", "clam", "mussel", "oyster", "scallop"] },
+  { id: "soy", label: "Soy", terms: ["soy", "tofu", "edamame", "tempeh", "miso"] },
+  { id: "wheat", label: "Wheat", terms: ["wheat", "flour", "bread", "pasta", "tortilla", "couscous"] },
   { id: "sesame", label: "Sesame", terms: ["sesame", "tahini"] },
+  { id: "gluten", label: "Gluten", terms: ["gluten", "seitan", "barley", "rye", "malt"] },
+  { id: "corn", label: "Corn", terms: ["corn", "maize", "polenta", "hominy"] },
+  { id: "coconut", label: "Coconut", terms: ["coconut"] },
+  { id: "mustard", label: "Mustard", terms: ["mustard"] },
+  { id: "celery", label: "Celery", terms: ["celery", "celeriac"] },
+  { id: "lupin", label: "Lupin", terms: ["lupin"] },
+  { id: "sulfites", label: "Sulfites", terms: ["sulfite", "sulphite", "wine"] },
+  { id: "nightshades", label: "Nightshades", terms: ["tomato", "potato", "eggplant", "pepper", "chili", "paprika"] },
+  { id: "red-meat", label: "Red meat", terms: ["beef", "pork", "lamb", "veal", "bacon", "sausage"] },
+  { id: "poultry", label: "Poultry", terms: ["chicken", "turkey", "duck"] },
+  { id: "seeds", label: "Seeds", terms: ["sunflower seed", "pumpkin seed", "chia", "flax", "hemp seed"] },
+  { id: "legumes", label: "Other legumes", terms: ["lentil", "chickpea", "black bean", "kidney bean", "hummus"] },
+  { id: "citrus", label: "Citrus", terms: ["orange", "lemon", "lime", "grapefruit"] },
+  { id: "onion-garlic", label: "Onion & garlic", terms: ["onion", "garlic", "shallot", "leek", "chive"] },
 ];
 
 export const DIET_CHOICES: { id: DietTag; label: string }[] = [
@@ -48,6 +62,14 @@ export const DIET_CHOICES: { id: DietTag; label: string }[] = [
   { id: "vegan", label: "Vegan" },
   { id: "pescatarian", label: "Pescatarian" },
   { id: "gluten-free option", label: "Gluten-free when I can" },
+  { id: "mostly-plants", label: "Mostly plants" },
+  { id: "dairy-free", label: "Dairy-free" },
+  { id: "no-red-meat", label: "No red meat" },
+  { id: "no-pork", label: "No pork" },
+  { id: "high-protein", label: "Higher protein" },
+  { id: "low-carb", label: "Lower carb when I can" },
+  { id: "kosher-style", label: "Kosher-style" },
+  { id: "halal-style", label: "Halal-style" },
 ];
 
 const DIETS = new Set<string>(DIET_CHOICES.map((item) => item.id));

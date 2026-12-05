@@ -46,7 +46,7 @@ export function SendOptions({
   }
 
   return (
-    <section className="sticky top-0 z-20 rounded-[20px] border-2 border-rose bg-white p-4 shadow-sm">
+    <section className="rounded-[20px] border-2 border-rose bg-white p-4 shadow-sm">
       <h2 className="font-display text-2xl font-bold">Send to a store</h2>
       <p className="mt-1 text-base">{lines.length === 1 ? "1 item ready" : `${lines.length} items ready`}. You pay on the store site.</p>
       <div className="no-print mt-4 grid gap-4 md:grid-cols-2">

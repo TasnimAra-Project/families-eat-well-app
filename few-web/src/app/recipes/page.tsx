@@ -20,8 +20,7 @@ async function RecipesGate({
   if (!supabase) redirect("/");
 
   const { data } = await supabase.auth.getUser();
-  if (!data.user) redirect("/");
-  const profile = await loadProfile(data.user.id);
+  const profile = data.user ? await loadProfile(data.user.id) : null;
 
   return (
     <>

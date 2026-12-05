@@ -1,0 +1,1 @@
+export type NutrientScope = "day" | "week" | "month";

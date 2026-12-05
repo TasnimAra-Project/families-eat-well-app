@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Nunito_Sans, Poppins } from "next/font/google";
+import { Fraunces, Nunito_Sans } from "next/font/google";
 import { RegisterSw } from "@/components/pwa/RegisterSw";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import "./globals.css";
 
-const poppins = Poppins({
+const fraunces = Fraunces({
   subsets: ["latin"],
   weight: ["600", "700"],
-  variable: "--font-poppins",
+  variable: "--font-fraunces",
 });
 
 const nunito = Nunito_Sans({
@@ -25,8 +25,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${poppins.variable} ${nunito.variable} h-full`}>
-      <body className="flex h-dvh flex-col overflow-hidden bg-blush font-body text-base text-ink antialiased">
+    <html lang="en" className={`${fraunces.variable} ${nunito.variable} h-full`}>
+      <body className="flex h-dvh flex-col overflow-hidden bg-background font-body text-base text-foreground antialiased">
         <a className="skip-link" href="#main">
           Skip to content
         </a>

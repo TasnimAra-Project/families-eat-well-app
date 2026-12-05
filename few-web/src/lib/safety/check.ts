@@ -65,16 +65,18 @@ export function parseIngredientLine(line: string) {
 
 export function matchFood(foods: Food[], item: string) {
   const hay = normalize(item);
-  let best: { food: Food; length: number } | null = null;
+  let best: { food: Food; score: number } | null = null;
   for (const food of foods) {
     const names = [food.name, food.slug.replace(/-/g, " "), ...food.aliases];
     for (const name of names) {
       const needle = normalize(name);
       if (needle.length < 3) continue;
       const pattern = new RegExp(`\\b${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`);
-      if (pattern.test(hay) && (!best || needle.length > best.length)) {
-        best = { food, length: needle.length };
-      }
+      if (!pattern.test(hay)) continue;
+      const nameExact = normalize(food.name) === hay ? 2000 : 0;
+      const tokenExact = hay === needle ? 1000 : 0;
+      const score = nameExact + tokenExact + needle.length;
+      if (!best || score > best.score) best = { food, score };
     }
   }
   return best?.food ?? null;
@@ -87,17 +89,27 @@ function blobFor(recipe: Recipe | null, steps: string[]) {
 }
 
 function cookingCovered(food: Food, blob: string) {
+  // Canned tuna varies by species (light vs albacore); steps cannot replace reading the can.
+  if (food.slug === "canned-tuna") {
+    return /canned light|light tuna|skipjack|albacore|white tuna/.test(blob);
+  }
   if (food.preparation?.toLowerCase().includes("canned")) return true;
   if (food.slug === "eggs") return /firm|fully cooked|fully set|160/.test(blob);
-  if (["salmon", "tilapia", "sardines", "canned-salmon", "canned-tuna"].includes(food.slug)) {
-    return /opaque|145|flak|cooked through|canned/.test(blob);
+  if (["salmon", "tilapia", "sardines", "canned-salmon"].includes(food.slug)) {
+    return /opaque|145|flak|cooked through|fully cooked|canned/.test(blob);
   }
   if (food.slug === "deli-meat" || food.slug === "smoked-seafood") return /165|steaming/.test(blob);
   return /165|160|145|steaming|thoroughly cooked|cooked through|internal temperature/.test(blob);
 }
 
+const COOK_TO_SAFE_SLUGS = new Set(["salmon", "tilapia", "sardines"]);
+
 function labelCheck(food: Food) {
   const text = `${food.safe_version ?? ""} ${food.reason ?? ""}`.toLowerCase();
+  // FDA "Best Choice" on fish is species advice, not "read the package label" (e.g. tuna mercury labels).
+  if (COOK_TO_SAFE_SLUGS.has(food.slug) && /best choice/.test(text)) {
+    return /pasteurized|check the label/.test(text);
+  }
   return /pasteurized|label|canned light|albacore|best choice/.test(text);
 }
 
@@ -112,6 +124,9 @@ function lineForFood(food: Food, item: string, blob: string): IngredientCheck {
     return { label: "Okay", item, detail: food.reason ?? "This food is listed as a choice you can eat.", fix: null, foodSlug: food.slug };
   }
   if (food.verdict === "okay_if_prepared") {
+    if (cookingCovered(food, blob)) {
+      return { label: "Okay", item, detail: food.reason ?? "The recipe cooks this food.", fix: null, foodSlug: food.slug };
+    }
     if (labelCheck(food)) {
       return {
         label: "Check the label",
@@ -120,9 +135,6 @@ function lineForFood(food: Food, item: string, blob: string): IngredientCheck {
         fix: food.safe_version,
         foodSlug: food.slug,
       };
-    }
-    if (cookingCovered(food, blob)) {
-      return { label: "Okay", item, detail: food.reason ?? "The recipe cooks this food.", fix: null, foodSlug: food.slug };
     }
     return {
       label: "Okay if prepared safely",

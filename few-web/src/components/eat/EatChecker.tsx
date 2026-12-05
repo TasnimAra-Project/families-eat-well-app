@@ -1,34 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SafetyNote } from "@/components/ui/SafetyBadge";
 import { Button } from "@/components/ui/Button";
-import { UnverifiedNote } from "@/components/eat/UnverifiedNote";
+import { ReviewedFoodCard } from "@/components/eat/ReviewedFoodCard";
 import type { Food } from "@/data/types";
+import { parseRecipePicture } from "@/app/eat/picture";
 import { readPictureText } from "@/lib/safety/ocr";
 import { recipeFromPicture } from "@/lib/safety/picture";
 import { reviewFoods, reviewRecipePage, type ReviewedFood } from "@/app/eat/review";
-
-function FoodLine({ item }: { item: ReviewedFood }) {
-  return (
-    <li className="rounded-2xl bg-blush px-3 py-3">
-      <p className="text-base font-semibold">{item.name}</p>
-      <div className="mt-2">
-        {item.verdict && item.verdict !== "unknown" ? (
-          <SafetyNote
-            verdict={item.verdict}
-            change={item.safeVersion}
-            reason={item.reason}
-            sourceName={item.sourceName}
-            sourceUrl={item.sourceUrl}
-          />
-        ) : (
-          <UnverifiedNote guides={item.guides} />
-        )}
-      </div>
-    </li>
-  );
-}
 
 export function EatChecker({ foods, initialLink = "" }: { foods: Food[]; initialLink?: string }) {
   const [link, setLink] = useState(initialLink);
@@ -54,7 +33,7 @@ export function EatChecker({ foods, initialLink = "" }: { foods: Food[]; initial
       return;
     }
     setPending(true);
-    setStatus("Checking the verified list.");
+    setStatus("Checking the verified list, then FDA, CDC, and ACOG guidance.");
     setItems(null);
     try {
       const result = await reviewRecipePage(url);
@@ -70,21 +49,45 @@ export function EatChecker({ foods, initialLink = "" }: { foods: Food[]; initial
     }
   }
 
+  async function fileToBase64(file: File): Promise<string> {
+    const buffer = await file.arrayBuffer();
+    let binary = "";
+    const bytes = new Uint8Array(buffer);
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
   async function checkPicture(file: File) {
     setPending(true);
-    setStatus("Reading the picture.");
+    setStatus("Gemini is reading the recipe photo.");
     setItems(null);
     try {
-      const text = await readPictureText(file);
-      const recipe = recipeFromPicture(text, foods);
-      const names = recipe.ingredients.map((line) => line.item);
+      const base64 = await fileToBase64(file);
+      let title = "Recipe from a picture";
+      let names: string[] = [];
+
+      const gemini = await parseRecipePicture(base64, file.type || "image/jpeg");
+      if ("error" in gemini) {
+        setStatus("Gemini could not read that photo. Trying on-device text recognition…");
+        const text = await readPictureText(file);
+        const recipe = recipeFromPicture(text, foods);
+        names = recipe.ingredients.map((line) => line.item);
+        title = recipe.title;
+      } else {
+        title = gemini.title;
+        names = gemini.ingredients;
+      }
+
       if (names.length === 0) {
-        setStatus("No foods could be read from that picture.");
+        setStatus("No ingredients could be read. Try a photo of just the ingredient list.");
         return;
       }
-      setStatus("Checking the verified list.");
-      const reviewed = await reviewFoods(names);
-      showItems(reviewed, recipe.title, "a picture", null);
+      setStatus("Checking the verified list, then FDA, CDC, and ACOG guidance.");
+      const reviewed = await reviewFoods(names.slice(0, 24));
+      showItems(reviewed, title, "a picture", null);
     } catch {
       setStatus("That picture could not be read. Try a clearer photo.");
     } finally {
@@ -98,7 +101,6 @@ export function EatChecker({ foods, initialLink = "" }: { foods: Food[]; initial
       void checkLink(initialLink);
     }, 0);
     return () => window.clearTimeout(timer);
-    // A shared recipe link is checked once when the page opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -192,7 +194,9 @@ export function EatChecker({ foods, initialLink = "" }: { foods: Food[]; initial
           ) : null}
           <ul className="mt-3 space-y-3">
             {items.map((item, index) => (
-              <FoodLine key={`${item.name}-${index}`} item={item} />
+              <li key={`${item.name}-${index}`}>
+                <ReviewedFoodCard item={item} />
+              </li>
             ))}
           </ul>
         </div>

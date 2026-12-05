@@ -18,6 +18,15 @@ from urls import LENTIL_VIDEO, QUINOA_VIDEO
 ROOT = Path(__file__).resolve().parents[1]
 NS = uuid.UUID("8c2e1b7a-4f3d-5e6c-9a1b-2d3e4f506172")
 ALL_RECIPES = RECIPES + MORE_RECIPES
+PHOTO_EXTS = (".png", ".jpg", ".jpeg", ".webp")
+
+
+def photo_url_for_slug(slug: str) -> str | None:
+    folder = ROOT / "public" / "recipes"
+    for ext in PHOTO_EXTS:
+        if (folder / f"{slug}{ext}").is_file():
+            return f"/recipes/{slug}{ext}"
+    return None
 
 
 def uid(kind: str, slug: str) -> str:
@@ -117,7 +126,7 @@ def recipe_json(recipe: dict) -> dict:
     body["stage"] = "both"
     body["cost_store"] = None
     body["cost_checked_date"] = None
-    body["photo_url"] = None
+    body["photo_url"] = photo_url_for_slug(recipe["slug"])
     body["reviewed_by"] = None
     body["reviewed_date"] = None
     body["source_document"] = "25 recipes.pdf"

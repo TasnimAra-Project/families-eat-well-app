@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-
-const EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp"];
+import { recipePhotoSources } from "@/lib/recipes/photo-sources";
 
 export function RecipePhoto({
   slug,
@@ -13,9 +12,7 @@ export function RecipePhoto({
   photoUrl: string | null;
   className?: string;
 }) {
-  const sources = [photoUrl, ...EXTENSIONS.map((extension) => `/recipes/${slug}${extension}`)].filter(
-    (source): source is string => Boolean(source),
-  );
+  const sources = recipePhotoSources(slug, photoUrl);
   const [index, setIndex] = useState(0);
 
   if (index >= sources.length) {
@@ -27,7 +24,6 @@ export function RecipePhoto({
   }
 
   return (
-    // Local recipe files are optional until a photo is added, so a plain img can fall through extensions.
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={sources[index]}
